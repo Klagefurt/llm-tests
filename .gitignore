@@ -1,0 +1,19 @@
+# Secrets and keys
+.env
+
+# Virtual environment
+.venv/
+
+# Artefacts package install
+*.egg-info/
+build/
+dist/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE settings
+.vscode/
+.idea/
