@@ -1,0 +1,4 @@
+{
+  "responses": ["not json", "{\"name\":\"X\"}", "{\"name\":\"Y\",\"age\":30}"],
+  "required_fields": ["name", "age"]
+}
