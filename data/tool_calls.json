@@ -1,0 +1,13 @@
+{
+  "response":
+      {
+          "choices": [
+              {
+                  "message": {
+                      "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"СПб\"}"}}]
+                  }
+              }
+          ]
+      },
+      "available_tools": ["get_weather", "add"]
+}

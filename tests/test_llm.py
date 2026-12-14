@@ -1,6 +1,7 @@
 import pytest
 
-from llm import backoff_delays, parse_structured, ParseResult
+from llm import backoff_delays, identify_tool, parse_structured, ParseResult
+from tool_calls import InvalidArguments, NoToolCall, ToolCallOk, UnknownTool
 
 
 def test_backoff_delays_standard():
@@ -55,3 +56,38 @@ def test_parse_llm_callable_no_valid_dict():
         "attempts": 1,
         "errors": ["missing_fields"]
     }
+
+
+def test_identify_tool_ok():
+    assert identify_tool(
+        response={"choices": [{"message": {"tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"СПб\"}"}}]}}]},
+        available_tools=["get_weather", "add"]
+    ) == ToolCallOk(tool="get_weather", args={"city": "СПб"})
+
+
+def test_identify_tool_unknown_tool():
+    assert identify_tool(
+        response={"choices": [{"message": {"tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"СПб\"}"}}]}}]},
+        available_tools=["get_news", "add", "delete"]
+    ) == UnknownTool(tool="get_weather")
+
+
+def test_identify_tool_no_tool_call_empty():
+    assert identify_tool(
+        response={"choices": [{"message": {"tool_calls": []}}]},
+        available_tools=["get_weather", "add"]
+    ) == NoToolCall()
+
+
+def test_identify_tool_no_tool_call_null():
+    assert identify_tool(
+        response={"choices": [{"message": {"tool_calls": None}}]},
+        available_tools=["get_weather", "add"]
+    ) == NoToolCall()
+
+
+def test_identify_tool_invalid_arguments():
+    assert identify_tool(
+        response={"choices": [{"message": {"tool_calls": [{"function": {"name": "get_weather", "arguments": "{9.3: \"СПб\"}"}}]}}]},
+        available_tools=["get_weather"]
+    ) == InvalidArguments()
