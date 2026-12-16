@@ -1,8 +1,11 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    model_config = SettingsConfigDict(env_file=ENV_PATH, env_file_encoding="utf-8")
 
     llm_base_url: str
     llm_api_key: str
@@ -18,4 +21,4 @@ class Settings(BaseSettings):
     max_retries: int = 3
 
 
-setting = Settings() # type: ignore[call-arg]
+settings = Settings() # type: ignore[call-arg]
