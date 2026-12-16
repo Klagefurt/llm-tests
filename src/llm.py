@@ -1,6 +1,9 @@
 import json
+import re
 from pathlib import Path
 from typing import Any, TypedDict
+
+from pydantic import BaseModel, Field
 
 from tool_calls import (
     InvalidArguments,
@@ -63,7 +66,10 @@ def parse_structured(
     )
 
 
-def identify_tool(response: dict[str, Any], available_tools: list[str]) -> ParsedToolCall:
+def identify_tool(
+    response: dict[str, Any],
+    available_tools: list[str]
+) -> ParsedToolCall:
     tool_calls = (
         response.get("choices", [{}])[0]
         .get("message", {})
@@ -92,16 +98,46 @@ def identify_tool(response: dict[str, Any], available_tools: list[str]) -> Parse
     return ToolCallOk(tool=tool_name, args=parsed_args)
 
 
+class Entity(BaseModel):
+    text: str
+    type: str
+
+class VerificationRequest(BaseModel):
+    text: str
+    entities: list[Entity]
+
+class VerificationResult(BaseModel):
+    valid: list[Entity] = Field(default_factory=list)
+    invalid: list[Entity] = Field(default_factory=list)
+
+
+def normalize_string(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip().casefold()
+
+
+def post_hoc_verificate(request: VerificationRequest) -> VerificationResult:
+    valid: list[Entity] = []
+    invalid: list[Entity] = []
+
+    norm_text = normalize_string(request.text)
+
+    for entity in request.entities:
+        norm_entity = normalize_string(entity.text)
+        if norm_entity and norm_entity in norm_text:
+            valid.append(entity)
+        else:
+            invalid.append(entity)
+
+    return VerificationResult(valid=valid, invalid=invalid)
+
+
 def main() -> None:
-    path = Path("../data/tool_calls.json")
-    with path.open("r", encoding="utf-8") as f:
-        data = json.load(f)
+    path = Path("../data/entities.json")
+    request = VerificationRequest.model_validate_json(path.read_text(encoding="utf-8"))
 
-    response = data["response"]
-    available_tools = data["available_tools"]
+    result = post_hoc_verificate(request=request)
 
-    parsed: ParsedToolCall = identify_tool(response=response, available_tools=available_tools)
-    print(parsed.model_dump_json(exclude_none=True))
+    print(result.model_dump_json(indent=2))
 
 
 if __name__ == "__main__":

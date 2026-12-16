@@ -1,0 +1,7 @@
+{
+  "text": "Иван Петров работает в Сбербанке",
+  "entities": [
+    {"text": "Иван Петров", "type": "PERSON"},
+    {"text": "ЦБ РФ", "type": "ORGANIZATION"}
+  ]
+}

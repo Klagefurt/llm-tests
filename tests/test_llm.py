@@ -1,6 +1,6 @@
 import pytest
 
-from llm import backoff_delays, identify_tool, parse_structured, ParseResult
+from llm import Entity, VerificationRequest, VerificationResult, backoff_delays, identify_tool, normalize_string, parse_structured, post_hoc_verificate
 from tool_calls import InvalidArguments, NoToolCall, ToolCallOk, UnknownTool
 
 
@@ -16,7 +16,7 @@ def test_backoff_delays_standard():
 ])
 def test_backoff_delays_invalid_inputs(base, max_delay):
     with pytest.raises(ValueError):
-        backoff_delays(n_attempts=3, base=base, max_delay=max_delay)
+        _ = backoff_delays(n_attempts=3, base=base, max_delay=max_delay)
 
 
 def test_parse_llm_callable_standard():
@@ -91,3 +91,24 @@ def test_identify_tool_invalid_arguments():
         response={"choices": [{"message": {"tool_calls": [{"function": {"name": "get_weather", "arguments": "{9.3: \"СПб\"}"}}]}}]},
         available_tools=["get_weather"]
     ) == InvalidArguments()
+
+
+def test_normalize_string_standard():
+    assert normalize_string(
+        "Иван\nПетров  работает\nв  Сбербанке"
+    ) == "иван петров работает в сбербанке"
+
+
+def test_post_hoc_verificate_standard():
+    request = VerificationRequest(
+        text="Иван Петров работает в Сбербанке",
+        entities=[
+            Entity(text="Иван Петров", type="PERSON"),
+            Entity(text="ЦБ РФ", type="ORGANIZATION")
+        ]
+    )
+    expected = VerificationResult(
+        valid=[Entity(text="Иван Петров", type="PERSON")],
+        invalid=[Entity(text="ЦБ РФ", type="ORGANIZATION")]
+    )
+    assert post_hoc_verificate(request=request) == expected

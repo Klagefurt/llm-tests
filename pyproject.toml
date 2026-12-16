@@ -22,3 +22,10 @@ dev = [
     "pytest-mock>=3.12",
     "respx>=0.20",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.pyright]
+extraPaths = ["src"]
