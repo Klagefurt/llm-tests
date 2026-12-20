@@ -5,6 +5,8 @@ from typing import Any, TypedDict
 
 from pydantic import BaseModel, Field
 
+from rank_fusion import scaled_rank_fusion
+
 from tool_calls import (
     InvalidArguments,
     NoToolCall,
@@ -132,12 +134,16 @@ def post_hoc_verificate(request: VerificationRequest) -> VerificationResult:
 
 
 def main() -> None:
-    path = Path("../data/entities.json")
-    request = VerificationRequest.model_validate_json(path.read_text(encoding="utf-8"))
+    path = Path("../data/rankings.json")
+    with path.open("r", encoding="utf-8") as f:
+        input = json.load(f)
 
-    result = post_hoc_verificate(request=request)
+    rankings = input["rankings"]
+    k = int(input["k"])
 
-    print(result.model_dump_json(indent=2))
+    result = scaled_rank_fusion(rankings=rankings, k=k)
+
+    print(json.dumps([r.model_dump() for r in result]))
 
 
 if __name__ == "__main__":

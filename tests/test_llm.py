@@ -2,6 +2,7 @@ import pytest
 
 from llm import Entity, VerificationRequest, VerificationResult, backoff_delays, identify_tool, normalize_string, parse_structured, post_hoc_verificate
 from tool_calls import InvalidArguments, NoToolCall, ToolCallOk, UnknownTool
+from rank_fusion import scaled_rank_fusion, Ranking
 
 
 def test_backoff_delays_standard():
@@ -112,3 +113,15 @@ def test_post_hoc_verificate_standard():
         invalid=[Entity(text="ЦБ РФ", type="ORGANIZATION")]
     )
     assert post_hoc_verificate(request=request) == expected
+
+
+def test_scaled_rank_fusion_standard():
+    rankings = [["a", "b", "c"]]
+    k = 60
+
+    expected = [
+        Ranking(doc_id="a", rank=0.016393),
+        Ranking(doc_id="b", rank=0.016129),
+        Ranking(doc_id="c", rank=0.015873),
+    ]
+    assert scaled_rank_fusion(rankings=rankings, k=k) == expected
