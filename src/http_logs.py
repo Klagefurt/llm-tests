@@ -57,4 +57,4 @@ HTTP_LOGS: list[tuple[str, str]] = [
     ('2026-12-16T08:21:15Z GET /api/v1/recommendations status=500 latency=140ms msg="fallback served 200 OK"', "negative"),
 ]
 
-NEGATIVE_CODES = {"401", "403", "429", "500", "502", "503", "504"}
+NEGATIVE_CODES = {"401", "403", "404", "429", "500", "502", "503", "504"}
