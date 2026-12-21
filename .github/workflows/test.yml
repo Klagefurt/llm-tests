@@ -15,3 +15,11 @@ jobs:
           enable-cache: true
       - run: uv pip install --system -e ".[dev]"
       - run: pytest -v --tb=short
+        env:
+          LLM_BASE_URL: "http://localhost:8000/v1"
+          LLM_API_KEY: "test-key"
+          LLM_MODEL_PRIMARY: "test-primary"
+          LLM_MODEL_CHEAP: "test-cheap"
+          EMBED_BASE_URL: "http://localhost:8000/v1"
+          EMBED_API_KEY: "test-key"
+          EMBED_MODEL: "test-embed"
