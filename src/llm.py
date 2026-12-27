@@ -15,11 +15,26 @@ from tool_calls import (
     UnknownTool,
 )
 
-
 class ParseResult(TypedDict):
     parsed: dict[str, Any] | None
     attempts: int
     errors: list[str]
+
+class Entity(BaseModel):
+    text: str
+    type: str
+
+class VerificationRequest(BaseModel):
+    text: str
+    entities: list[Entity]
+
+class VerificationResult(BaseModel):
+    valid: list[Entity] = Field(default_factory=list)
+    invalid: list[Entity] = Field(default_factory=list)
+
+
+def normalize_string(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip().casefold()
 
 
 def backoff_delays(
@@ -100,24 +115,9 @@ def identify_tool(
     return ToolCallOk(tool=tool_name, args=parsed_args)
 
 
-class Entity(BaseModel):
-    text: str
-    type: str
-
-class VerificationRequest(BaseModel):
-    text: str
-    entities: list[Entity]
-
-class VerificationResult(BaseModel):
-    valid: list[Entity] = Field(default_factory=list)
-    invalid: list[Entity] = Field(default_factory=list)
-
-
-def normalize_string(s: str) -> str:
-    return re.sub(r"\s+", " ", s).strip().casefold()
-
-
-def post_hoc_verificate(request: VerificationRequest) -> VerificationResult:
+def post_hoc_verificate(
+    request: VerificationRequest
+) -> VerificationResult:
     valid: list[Entity] = []
     invalid: list[Entity] = []
 

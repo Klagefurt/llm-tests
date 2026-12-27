@@ -21,6 +21,12 @@ dev = [
     "pytest-asyncio>=0.23",
     "pytest-mock>=3.12",
     "respx>=0.20",
+    "datasets>=3.0.0"
+]
+db = [
+    "psycopg[binary]>=3.1",
+    "pgvector>=0.3.0",
+    "numpy>=1.26",
 ]
 
 [tool.pytest.ini_options]
