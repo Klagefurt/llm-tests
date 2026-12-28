@@ -3,7 +3,9 @@ import psycopg
 from datasets import load_dataset, get_dataset_config_names
 from collections import defaultdict
 
-from embedder import upload_to_postgres, DB_URL, test_bi_encoder
+from embedder import upload_to_postgres, DB_URL
+from test_cascade import test_cascade
+
 
 def create_dataset(
   max_queries: int = 300
@@ -42,12 +44,27 @@ def create_dataset(
 
   return (corpus, eval_dataset)
 
-  
+
+def is_db_populated(db_url: str) -> bool:
+  with psycopg.connect(db_url) as conn:
+    with conn.cursor() as cur:
+      cur.execute("SELECT to_regclass('public.docs');")
+      if not cur.fetchone()[0]:
+        return False
+      cur.execute("SELECT EXISTS(SELECT 1 FROM docs LIMIT 1);")
+      return bool(cur.fetchone()[0])
 
 
 if __name__ == "__main__":
   corpus, eval_ds = create_dataset()
-  upload_to_postgres(corpus=corpus)
 
-  test_bi_encoder(eval_dataset=eval_ds, db_url=DB_URL)
+  if not is_db_populated(db_url=DB_URL):
+    print("Db is empty. Loading docs to PostgreSQL...")
+    upload_to_postgres(corpus=corpus)
+  else:
+    print("Db is ready. Skip loading data.")
+
+  test_cascade(eval_dataset=eval_ds, db_url=DB_URL)
+
+  # test_bi_encoder(eval_dataset=eval_ds, db_url=DB_URL)
 

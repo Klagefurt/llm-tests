@@ -13,6 +13,11 @@ dependencies = [
     "kagglehub>=1.0.3",
     "pandas>=3.1.2",
     "transformers>=5.27.1",
+    "psycopg[binary]>=3.1",
+    "pgvector>=0.3.0",
+    "numpy>=1.26",
+    "datasets>=3.0.0",
+    "flashrank>=0.2.10",
 ]
 
 [project.optional-dependencies]
@@ -21,12 +26,6 @@ dev = [
     "pytest-asyncio>=0.23",
     "pytest-mock>=3.12",
     "respx>=0.20",
-    "datasets>=3.0.0"
-]
-db = [
-    "psycopg[binary]>=3.1",
-    "pgvector>=0.3.0",
-    "numpy>=1.26",
 ]
 
 [tool.pytest.ini_options]
