@@ -1,6 +1,6 @@
 import pytest
 
-from src.verify_citations import verify_citations, Request, Resonse, Citation
+from verify_citations import verify_citations, Request, Resonse, Citation
 
 
 def test_verify_citations_basic():
