@@ -27,11 +27,11 @@ class EvaluationResult():
 
   @property
   def bi_mean(self) -> float:
-    return sum(self.bi_scores) / len(self.bi_scores) if bi_scores else 0.0
+    return sum(self.bi_scores) / len(self.bi_scores) if self.bi_scores else 0.0
 
   @property
   def rerank_mean(self) -> float:
-    return sum(self.rerank_scores) / len(self.rerank_scores) if rerank_scores else 0.0
+    return sum(self.rerank_scores) / len(self.rerank_scores) if self.rerank_scores else 0.0
 
 
 def collect_per_query_recalls(
@@ -50,7 +50,7 @@ def collect_per_query_recalls(
 
     for item in golden_dataset:
       query: str = item["query"]
-      relevant_tags: list[str] = item["relevant"]
+      relevant_tags: list[str] = item["relevant_docs"]
 
       # Bi-encoder
       candidates = retrieve_fn(query, conn, k=retrieve_k)

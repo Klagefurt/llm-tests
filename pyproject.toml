@@ -19,12 +19,12 @@ dependencies = [
     "datasets>=3.0.0",
     "flashrank>=0.2.10",
     "pytest>=8.0",
+    "pytest-mock>=3.12",
+    "pytest-asyncio>=0.23",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest-asyncio>=0.23",
-    "pytest-mock>=3.12",
     "respx>=0.20",
 ]
 

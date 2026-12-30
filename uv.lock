@@ -1499,14 +1499,14 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-mock" },
     { name = "tenacity" },
     { name = "transformers" },
 ]
 
 [package.optional-dependencies]
 dev = [
-    { name = "pytest-asyncio" },
-    { name = "pytest-mock" },
     { name = "respx" },
 ]
 
@@ -1525,8 +1525,8 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.5" },
     { name = "pydantic-settings", specifier = ">=2.0" },
     { name = "pytest", specifier = ">=8.0" },
-    { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = ">=0.23" },
-    { name = "pytest-mock", marker = "extra == 'dev'", specifier = ">=3.12" },
+    { name = "pytest-asyncio", specifier = ">=0.23" },
+    { name = "pytest-mock", specifier = ">=3.12" },
     { name = "respx", marker = "extra == 'dev'", specifier = ">=0.20" },
     { name = "tenacity", specifier = ">=8.2" },
     { name = "transformers", specifier = ">=5.27.1" },
