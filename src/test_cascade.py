@@ -1,8 +1,8 @@
 import psycopg
 from pgvector.psycopg import register_vector
 
-from bi_encoder import retrieve_top_k
-from cross_encoder import rerank_top_k
+from src.bi_encoder import retrieve_top_k
+from src.cross_encoder import rerank_top_k
 
 
 def test_cascade(

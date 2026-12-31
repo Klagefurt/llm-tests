@@ -1,17 +1,15 @@
 import psycopg
+import numpy as np
 
-from embedder import get_embeddings
+from src.embedder import get_embeddings
 
 
 def retrieve_top_k(
-  query: str, 
+  query_vec: np.ndarray, 
   conn: psycopg.Connection, 
   k: int = 50
 ) -> list[dict]:
   """Get top k with bi-encoder"""
-
-  query_vec = get_embeddings(texts=[query])[0]
-
   with conn.cursor() as cur:
     cur.execute("SET LOCAL hnsw.ef_search = 100;")
     cur.execute(

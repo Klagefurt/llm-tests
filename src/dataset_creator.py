@@ -3,9 +3,12 @@ import psycopg
 from datasets import load_dataset, get_dataset_config_names
 from collections import defaultdict
 
-from embedder import upload_to_postgres, DB_URL
-from test_cascade import test_cascade
-
+from src.embedder import upload_to_postgres, DB_URL
+from src.test_cascade import test_cascade
+from src.eval_recall import collect_per_query_recalls
+from src.bi_encoder import retrieve_top_k
+from src.cross_encoder import rerank_top_k
+from src.bootstrap_ci import compute_bootstrap_ci
 
 def create_dataset(
   max_queries: int = 300
@@ -56,7 +59,7 @@ def is_db_populated(db_url: str) -> bool:
 
 
 if __name__ == "__main__":
-  corpus, eval_ds = create_dataset()
+  corpus, eval_ds = create_dataset(max_queries=30)
 
   if not is_db_populated(db_url=DB_URL):
     print("Db is empty. Loading docs to PostgreSQL...")
@@ -64,7 +67,22 @@ if __name__ == "__main__":
   else:
     print("Db is ready. Skip loading data.")
 
-  test_cascade(eval_dataset=eval_ds, db_url=DB_URL)
+  eval_res = collect_per_query_recalls(
+    golden_dataset=eval_ds,
+    db_url=DB_URL,
+    retrieve_fn=retrieve_top_k,
+    rerank_fn=rerank_top_k,
+    retrieve_k=30,
+    eval_k=1,
+  )
 
+  bi_report = compute_bootstrap_ci(scores=eval_res.bi_scores)
+  rr_report = compute_bootstrap_ci(scores=eval_res.rerank_scores)
+
+  print(f"Pairs in golden set: {rr_report.n_samples}")
+  print(f"[Bi-Encoder]     Recall@1 = {bi_report.mean:.4f} | 95% CI: [{bi_report.ci_low:.4f}, {bi_report.ci_high:.4f}] | CI width = {bi_report.ci_width:.4f}")
+  print(f"[Bi + FlashRank] Recall@1 = {rr_report.mean:.4f} | 95% CI: [{rr_report.ci_low:.4f}, {rr_report.ci_high:.4f}] | CI width = {rr_report.ci_width:.4f}")
+  
+  # test_cascade(eval_dataset=eval_ds, db_url=DB_URL)
   # test_bi_encoder(eval_dataset=eval_ds, db_url=DB_URL)
 

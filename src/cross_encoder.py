@@ -1,7 +1,14 @@
+import os
+os.environ["OMP_NUM_THREADS"] = "4"
+
 from flashrank import Ranker, RerankRequest
 
 
-ranker = Ranker(model_name="ms-marco-MultiBERT-L-12", cache_dir="/tmp/flashrank")
+ranker = Ranker(
+  model_name="ms-marco-MiniLM-L-12-v2", 
+  cache_dir="/tmp/flashrank",
+  max_length=256,
+)
 
 def rerank_top_k_old(
   query: str,

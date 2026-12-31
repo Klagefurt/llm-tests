@@ -6,7 +6,7 @@ import numpy as np
 from openai import OpenAI, APIConnectionError, APIStatusError, RateLimitError
 from pgvector.psycopg import register_vector
 
-from llm import backoff_delays
+from src.llm import backoff_delays
 
 
 DB_URL = "postgresql://user:password@localhost:5432/rag_db"
