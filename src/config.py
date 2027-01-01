@@ -18,11 +18,16 @@ class Settings(BaseSettings):
     llm_model_vision: str = ""
 
     embed_base_url: str
-    embed_api_key: str
     embed_model: str
+    embed_dim: str
+    embed_batch_size: str
+
+    rerank_model: str
+    db_url: str
 
     request_timeout_s: int = 30
     max_retries: int = 3
 
+    openrouter_api_key: str
 
 settings = Settings() # type: ignore[call-arg]

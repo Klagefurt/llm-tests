@@ -1,13 +1,15 @@
 import psycopg
+import random
+import os
 
 from datasets import load_dataset, get_dataset_config_names
 from collections import defaultdict
 
-from src.embedder import upload_to_postgres, DB_URL
+from src.embedder import upload_to_postgres
 from src.test_cascade import test_cascade
 from src.eval_recall import collect_per_query_recalls
 from src.bi_encoder import retrieve_top_k
-from src.cross_encoder import rerank_top_k
+from src.cross_encoder import api_rerank_top_k
 from src.bootstrap_ci import compute_bootstrap_ci
 
 def create_dataset(
@@ -59,20 +61,24 @@ def is_db_populated(db_url: str) -> bool:
 
 
 if __name__ == "__main__":
-  corpus, eval_ds = create_dataset(max_queries=30)
+  corpus, eval_ds = create_dataset(max_queries=50)
+  db_url = os.getenv("DB_URL")
 
-  if not is_db_populated(db_url=DB_URL):
+  if not is_db_populated(db_url=db_url):
     print("Db is empty. Loading docs to PostgreSQL...")
     upload_to_postgres(corpus=corpus)
   else:
     print("Db is ready. Skip loading data.")
 
+  # Lets take random data for golden dataset
+  golden_set = random.Random(42).sample(eval_ds, k=50)
+
   eval_res = collect_per_query_recalls(
-    golden_dataset=eval_ds,
-    db_url=DB_URL,
+    golden_dataset=golden_set,
+    db_url=db_url,
     retrieve_fn=retrieve_top_k,
-    rerank_fn=rerank_top_k,
-    retrieve_k=30,
+    rerank_fn=api_rerank_top_k,
+    retrieve_k=50,
     eval_k=1,
   )
 
@@ -83,6 +89,3 @@ if __name__ == "__main__":
   print(f"[Bi-Encoder]     Recall@1 = {bi_report.mean:.4f} | 95% CI: [{bi_report.ci_low:.4f}, {bi_report.ci_high:.4f}] | CI width = {bi_report.ci_width:.4f}")
   print(f"[Bi + FlashRank] Recall@1 = {rr_report.mean:.4f} | 95% CI: [{rr_report.ci_low:.4f}, {rr_report.ci_high:.4f}] | CI width = {rr_report.ci_width:.4f}")
   
-  # test_cascade(eval_dataset=eval_ds, db_url=DB_URL)
-  # test_bi_encoder(eval_dataset=eval_ds, db_url=DB_URL)
-

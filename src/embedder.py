@@ -9,14 +9,10 @@ from pgvector.psycopg import register_vector
 from src.llm import backoff_delays
 
 
-DB_URL = "postgresql://user:password@localhost:5432/rag_db"
-BATCH_SIZE = 64
-EMBED_MODEL = "baai/bge-m3"
-DIM = 1024 # Vector dimension for baai/bge-m3
-
+batch_size = os.getenv("EMBED_BATCH_SIZE")
 
 client = OpenAI(
-  base_url="https://openrouter.ai/api/v1",
+  base_url=os.getenv("EMBED_BASE_URL"),
   api_key=os.environ.get("OPENROUTER_API_KEY") or "dummy",
   max_retries=0
 )
@@ -24,14 +20,18 @@ client = OpenAI(
 
 def get_embeddings(
   texts: list[str], 
-  batch_size: int = BATCH_SIZE,
   max_retries: int = 3, 
   base_delay: float = 1.0,
   max_delay: float = 30.0
 ) -> np.ndarray:
   """Fetch normalized embeddings from OpenRouter API in a single batch"""
+  dim = os.getenv("EMBED_DIM")
+
   if not texts:
-    return np.empty((0, DIM), dtype=np.float32)
+    return np.empty((0, dim), dtype=np.float32)
+
+  embed_model = os.getenv("EMBED_MODEL")
+  batch_size = int(os.getenv("EMBED_BATCH_SIZE"))
 
   delays = backoff_delays(n_attempts=max_retries, base=base_delay, max_delay=max_delay)
   all_vecs: list[np.ndarray] = []
@@ -41,7 +41,7 @@ def get_embeddings(
 
     for attempt in range(max_retries):
       try:
-        resp = client.embeddings.create(model=EMBED_MODEL, input=batch)
+        resp = client.embeddings.create(model=embed_model, input=batch)
         sorted_resp_data = sorted(resp.data, key=lambda x: x.index)
 
         vecs = np.array([item.embedding for item in sorted_resp_data], dtype=np.float32)
@@ -71,7 +71,9 @@ def upload_to_postgres(
   vectors: np.ndarray = get_embeddings(unique_texts, batch_size=BATCH_SIZE)
   embeddings_map: dict[str, np.ndarray] = dict(zip(unique_texts, vectors))
 
-  with psycopg.connect(DB_URL) as conn:
+  db_url = os.getenv("DB_URL")
+
+  with psycopg.connect(db_url) as conn:
     conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
     register_vector(conn)
 

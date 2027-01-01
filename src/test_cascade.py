@@ -2,7 +2,7 @@ import psycopg
 from pgvector.psycopg import register_vector
 
 from src.bi_encoder import retrieve_top_k
-from src.cross_encoder import rerank_top_k
+from src.cross_encoder import flashrank_rerank_top_k
 
 
 def test_cascade(
@@ -34,7 +34,7 @@ def test_cascade(
 
 
   # Step 2. Reranked with cross-encoder: top 20 -> top 5
-  reranked = rerank_top_k(query=query, candidates=result_from_bi_encoder, k=5)
+  reranked = flashrank_rerank_top_k(query=query, candidates=result_from_bi_encoder, k=5)
 
   rerank_ranks = [
     rank for rank, doc in enumerate(reranked, start=1)

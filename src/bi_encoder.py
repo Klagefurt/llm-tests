@@ -5,11 +5,14 @@ from src.embedder import get_embeddings
 
 
 def retrieve_top_k(
-  query_vec: np.ndarray, 
+  query: str, 
   conn: psycopg.Connection, 
   k: int = 50
 ) -> list[dict]:
   """Get top k with bi-encoder"""
+
+  query_vec = get_embeddings([query])[0]
+
   with conn.cursor() as cur:
     cur.execute("SET LOCAL hnsw.ef_search = 100;")
     cur.execute(

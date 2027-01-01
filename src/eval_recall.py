@@ -4,8 +4,6 @@ from collections.abc import Callable
 import psycopg
 from pgvector.psycopg import register_vector
 
-from src.embedder import get_embeddings
-
 
 def recall_at_k(
   predicted_tags: list[str], 
@@ -44,21 +42,19 @@ def collect_per_query_recalls(
   retrieve_k: int = 50,
   eval_k: int = 5 
 ) -> EvaluationResult:
+  """Calculates recall scores after bi-encoder and reranker"""
   bi_scores: list[float] = []
   rerank_scores: list[float] = []
-
-  all_queries = [item["query"] for item in golden_dataset]
-  all_query_vecs = get_embeddings(texts=all_queries)
 
   with psycopg.connect(db_url) as conn:
     register_vector(conn)
 
-    for idx, (item, query_vec) in enumerate(zip(golden_dataset, all_query_vecs), start=1):
+    for item in golden_dataset:
       query: str = item["query"]
       relevant_tags: list[str] = item["relevant_docs"]
 
       # Bi-encoder
-      candidates = retrieve_fn(query_vec, conn, k=retrieve_k)
+      candidates = retrieve_fn(query, conn, k=retrieve_k)
       bi_tags = [doc["tag"] for doc in candidates]
       bi_scores.append(recall_at_k(bi_tags, relevant_tags, eval_k))
 
@@ -66,7 +62,5 @@ def collect_per_query_recalls(
       reranked = rerank_fn(query, candidates, eval_k)
       rerank_tags = [doc["tag"] for doc in reranked]
       rerank_scores.append(recall_at_k(rerank_tags, relevant_tags, eval_k))
-
-      print(f"[{idx}/{len(golden_dataset)}] done", flush=True)
 
   return EvaluationResult(bi_scores=bi_scores, rerank_scores=rerank_scores)
