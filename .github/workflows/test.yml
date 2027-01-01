@@ -25,3 +25,9 @@ jobs:
           LLM_MODEL_CHEAP: "test-cheap"
           EMBED_BASE_URL: "http://localhost:8000/v1"
           EMBED_MODEL: "test-embed"
+          OPENROUTER_API_KEY: "api-key"
+          EMBED_MODEL: "baai/bge-m3"
+          EMBED_DIM: 1024
+          EMBED_BATCH_SIZE: 64
+          RERANK_MODEL: "cohere/rerank-v3.5"
+          DB_URL: "db_url"
